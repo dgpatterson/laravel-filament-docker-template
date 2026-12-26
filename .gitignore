@@ -21,3 +21,11 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+
+# Generated Filament assets are published by Composer's filament:upgrade hook.
+/public/css/filament/
+/public/js/filament/
+/public/fonts/filament/
+.env.*
+!.env.example
+/docker-compose.override.yml
