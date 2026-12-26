@@ -35,3 +35,11 @@ it('does not allow mass assignment of admin access', function () {
 it('renders the sign-in form', function () {
     $this->get('/admin/login')->assertOk()->assertSee('type="password"', false);
 });
+
+it('renders local avatars with XML-safe initials', function () {
+    $user = User::factory()->make(['name' => '<name &name']);
+    $url = Filament\Facades\Filament::getUserAvatarUrl($user);
+
+    expect($url)->toStartWith('data:image/svg+xml;base64,');
+    expect(base64_decode(explode(',', $url, 2)[1], true))->toContain('&lt;&amp;');
+});

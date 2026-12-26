@@ -22,8 +22,8 @@ class CreateAdmin extends Command
 
         $name = $this->ask('Name');
         $email = $this->ask('Email address');
-        $password = $this->secret('Password (at least 12 characters)');
-        $confirmation = $this->secret('Confirm password');
+        $password = $this->secret('Password (at least 12 characters)', fallback: false);
+        $confirmation = $this->secret('Confirm password', fallback: false);
 
         $validator = Validator::make([
             'name' => $name,
@@ -33,7 +33,11 @@ class CreateAdmin extends Command
         ], [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:12', 'max:72', 'confirmed'],
+            'password' => ['required', 'string', 'min:12', 'confirmed', function ($attribute, $value, $fail) {
+                if (config('hashing.driver') === 'bcrypt' && strlen($value) > 72) {
+                    $fail('The password must not exceed 72 bytes for bcrypt.');
+                }
+            }],
         ]);
 
         if ($validator->fails()) {

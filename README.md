@@ -61,9 +61,14 @@ The default endpoints are:
 
 All published ports are loopback-only. Containers communicate over the private
 Compose network. Redis and the Mailpit SMTP listener are not published to
-the host. The Compose project name defaults to the directory name; use a unique
-name per checkout and change any colliding host port variables in `.env` before
-startup. When the app port changes, APP_URL follows NGINX_PORT by default.
+the host. Change colliding ports before startup. APP_URL follows NGINX_PORT.
+
+New setups record a Compose project name derived from the directory name
+and a checksum of its absolute path. To choose a name, set
+`COMPOSE_PROJECT_NAME` before configuration or edit the generated value before
+first startup. Keep it unique and stable. Changing it selects different volumes.
+Docker uses `<project>_session` unless you specify `SESSION_COOKIE`.
+Cookies span ports, so use separate hostnames for stronger browser isolation.
 
 ## Create an administrator
 
@@ -74,10 +79,13 @@ docker compose exec php php artisan filamentstack:make-admin
 ```
 
 The interactive command creates one new user with admin access and a password
-entered without echo. Existing users cannot be overwritten by this command.
+entered without echo. Use a terminal that supports hidden input. Passwords
+require at least 12 characters and bcrypt accepts at most 72 UTF-8 bytes.
+Existing users cannot be overwritten by this command.
 Ordinary accounts cannot enter the panel, even in local development.
 The usual Filament user creator does not set this starter's `is_admin` flag.
 There is no public registration, password default or hardcoded superuser.
+Default avatars render initials locally without contacting an external service.
 
 ## Daily workflow
 
@@ -101,7 +109,10 @@ For dependency changes, stop the Vite service before modifying the shared
 node_modules volume (`docker compose stop vite`), then use `make deps` and
 `make up`. Composer packages are installed in the source tree and Node packages
 in a project-scoped volume. Use the containers for dependency commands.
-The PHP and Vite services run as the local UID/GID set during configuration.
+PHP and Vite use the host UID/GID saved during configuration. Make and the
+setup scripts use `./scripts/compose.sh` to supply missing IDs from the current
+user for older checkouts. Use this wrapper in place of raw `docker compose`
+when starting services with a legacy environment.
 If generated files become inaccessible, inspect file ownership instead of
 recursively making the repository world-writable.
 
@@ -137,6 +148,12 @@ The GitHub Actions workflow uses the same Docker build, dependency install,
 Pint, tests and asset build as local development. It requires both dependency
 lockfiles. The local initializer installs from locks when available.
 
+A separate CI job checks fresh and legacy Compose settings, runs `make resume`
+in a disposable checkout and verifies the migration guard, schema, Redis,
+Nginx, PHP and Vite. It then stops the stack and checks a production Composer
+install and cache generation. Run this job only in a disposable workspace
+because it removes development dependencies from that workspace.
+
 See [validation results](docs/VALIDATION.md) for local checks and remaining CI work.
 
 ## Upgrading an existing checkout
@@ -148,7 +165,12 @@ and `mailpit`. Stop the old stack from its original revision first.
 MySQL 8.4 uses a separate `mysql84_data` volume to avoid opening the old
 MySQL 8.0 `db_data` in place. Existing data is not imported automatically.
 Plan and verify a backup and restore separately before migrating any existing app.
-Existing users have no admin privileges by default.
+Existing users have no admin privileges by default. Keep the original
+Compose project name to keep using its volumes. Existing checkouts without
+an explicit name retain Compose's directory-based default. Recreate services
+with `make up` to apply the new cookie and socket settings. The new cookie
+name may require signing in again. Local migrations require TCP to the
+Compose MySQL service and reject configured Unix sockets.
 
 If Docker reports exhausted address pools, choose a free subnet that does
 not overlap local or VPN routes. For example, in an untracked

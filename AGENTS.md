@@ -18,9 +18,9 @@
 
 ## Commands
 
-Use make targets when available. Otherwise use Docker Compose with the
+Use make targets when available. Otherwise use `./scripts/compose.sh` with the
 repository's actual service names: php, nginx, mysql, redis, mailpit, vite.
-CLI commands: docker compose exec php php artisan …; Composer is in php and
+CLI commands: ./scripts/compose.sh exec php php artisan …; Composer is in php and
 npm is in vite. Do not assume host PHP, Composer, Node, or MySQL is installed.
 Choose the smallest verification checks appropriate to the change.
 
@@ -57,3 +57,8 @@ publish the original TwillStack repository.
 - Run make deps with Vite stopped. Keep nocopy enabled so Docker does not
   reset ownership of the empty node_modules volume on the next run.
 - Follow docs/VALIDATION.md for infrastructure or dependency upgrades.
+- Keep existing Compose names stable to preserve volume selection. New setups
+  scope session cookies to the project. Preserve explicit cookie and ID settings.
+- Run `scripts/check-compose.sh` for checkout and host identity regressions.
+  Run `scripts/smoke.sh` only after setup in a disposable local project.
+  Keep the CI production install and cache checks out of active workspaces.

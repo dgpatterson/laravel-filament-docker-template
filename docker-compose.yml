@@ -17,6 +17,8 @@ x-php-local: &php-local
     FILAMENTSTACK_LOCAL_DOCKER: "1"
     DB_CONNECTION: mysql
     DB_HOST: mysql
+    DB_SOCKET: ""
+    SESSION_COOKIE: ${SESSION_COOKIE:-${COMPOSE_PROJECT_NAME}_session}
     DB_PORT: "3306"
     DB_DATABASE: ${DB_DATABASE:-filamentstack}
     DB_USERNAME: ${DB_USERNAME:-filamentstack}

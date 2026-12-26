@@ -19,6 +19,7 @@ if (getenv('FILAMENTSTACK_LOCAL_DOCKER') !== '1'
     || ($connection['host'] ?? null) !== 'mysql'
     || (string) ($connection['port'] ?? '') !== '3306'
     || ! empty($connection['url'])
+    || ! empty($connection['unix_socket'])
     || empty($connection['database'])
     || empty($connection['username'])
     || $connection['username'] === 'root') {

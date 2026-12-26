@@ -1,4 +1,4 @@
-COMPOSE := docker compose
+COMPOSE := ./scripts/compose.sh
 .DEFAULT_GOAL := help
 .PHONY: help configure init resume build up down workers logs shell bash deps migrate admin test lint format assets status
 

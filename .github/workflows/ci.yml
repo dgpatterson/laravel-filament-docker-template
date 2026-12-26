@@ -33,3 +33,30 @@ jobs:
         run: make assets
       - name: Verify production asset manifest
         run: test -s public/build/manifest.json
+
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check checkout isolation and legacy environment handling
+        run: ./scripts/check-compose.sh
+      - name: Initialize a fresh stack
+        run: |
+          make configure
+          ./scripts/compose.sh config --quiet
+          make resume
+          git diff --exit-code -- composer.lock package-lock.json
+      - name: Check migration guard, MySQL, Redis, HTTP and Vite
+        run: ./scripts/smoke.sh
+      - name: Stop the disposable stack
+        if: always()
+        run: if [ -f .env ]; then make down; fi
+      - name: Check production dependencies and caches in the disposable workspace
+        run: |
+          ./scripts/compose.sh run --rm --no-deps -T -e APP_ENV=production -e APP_DEBUG=false \
+            -e DB_CONNECTION=sqlite -e DB_DATABASE=:memory: -e CACHE_STORE=array \
+            -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync -e MAIL_MAILER=array \
+            php composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+          ./scripts/compose.sh run --rm --no-deps -T -e APP_ENV=production test \
+            sh -ec 'php artisan optimize && php artisan filament:optimize'
