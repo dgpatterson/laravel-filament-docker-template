@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - name: Require dependency lockfiles
+        run: |
+          test -f composer.lock && test -f package-lock.json || {
+            echo 'Generate and commit both lockfiles during the initial local setup.'
+            exit 1
+          }
+      - name: Configure local environment
+        run: make configure
+      - name: Build PHP and Node images and install locked dependencies
+        run: make deps
+      - name: Validate Composer lock
+        run: docker compose run --rm --no-deps php composer validate --strict
+      - name: Check formatting
+        run: make lint
+      - name: Run isolated Pest tests
+        run: make test
+      - name: Build frontend assets
+        run: make assets
+      - name: Verify production asset manifest
+        run: test -s public/build/manifest.json
