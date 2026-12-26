@@ -28,7 +28,14 @@ Docker volume ownership and SMTP configuration.
 - [x] Run `make format`, `make lint`, `make test` (7 tests, 10 assertions)
   and `make assets`. Verify the production manifest.
 - [x] Inspect staged changes for secrets and commit both generated lockfiles.
-- [ ] Repeat setup in a fresh checkout with independent ports and volumes.
+- [x] Repeat setup from commit `2a2f582` in a fresh clone with independent
+  ports and volumes. Both locks stayed unchanged. Strict Composer validation,
+  Pint, Pest, Vite and the manifest check passed. Following the guest admin
+  redirect returned HTTP 200. Stop the second stack without removing volumes.
+- [x] Smoke-test a separate production-mode copy with `composer install --no-dev`,
+  `php artisan optimize` and `php artisan filament:optimize`. These ran with
+  local PHP containers and no persistent database. No hosting deployment
+  was attempted.
 - [ ] Run hosted GitHub Actions after review and authorization to push.
   Local Docker checks do not establish the hosted runner result.
 
